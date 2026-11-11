@@ -6,6 +6,10 @@ import { Header } from "../../../components";
 import { getTMDBImageUrl, IMAGE_CONFIG } from "../../../../config/imageConfig";
 import { useRouter } from "next/router";
 import tmdbApi from "../../../services/tmdbApi";
+import { IconChevronRight, IconMovieOff, IconUser } from "@tabler/icons-react";
+import PageSkeleton from "@/components/ui/PageSkeleton";
+import PosterCard, { POSTER_GRID } from "@/components/ui/PosterCard";
+import StateMessage from "@/components/ui/StateMessage";
 
 export default function PersonFeaturingPage() {
   const router = useRouter();
@@ -29,9 +33,7 @@ export default function PersonFeaturingPage() {
         <Head>
           <title>Loading... | Veflix</title>
         </Head>
-        <div className="min-h-screen bg-[#141414] flex items-center justify-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-red-600"></div>
-        </div>
+        <PageSkeleton variant="person" />
       </>
     );
   }
@@ -49,7 +51,7 @@ export default function PersonFeaturingPage() {
     if (work.media_type === "movie") {
       return `/moviedetails/${work.id}`;
     } else {
-      return `/tv/${work.id}`; // You might need to create this route
+      return `/tvdetails/${work.id}`;
     }
   };
 
@@ -98,164 +100,95 @@ export default function PersonFeaturingPage() {
           content={`Explore ${personData.name}'s complete filmography.`}
         />
       </Head>
-      <div className="min-h-screen bg-[#141414]">
+      <div className="min-h-screen bg-background">
         <Header />
 
-        {/* Hero Section */}
-        <div className="pt-20 pb-8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col lg:flex-row gap-8">
-              {/* Profile Image */}
-              <div className="flex-shrink-0">
-                <div className="relative w-80 h-96 lg:w-96 lg:h-[500px] rounded-lg overflow-hidden shadow-2xl">
-                  {personData.profile_path ? (
-                    <Image
-                      src={getTMDBImageUrl(
-                        personData.profile_path,
-                        IMAGE_CONFIG.SIZES.PROFILE.LARGE
-                      )}
-                      alt={personData.name}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 320px, 384px"
-                      priority
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gray-700 flex items-center justify-center">
-                      <svg
-                        className="w-24 h-24 text-gray-400"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </div>
-                  )}
-                </div>
-              </div>
+        {/* Header */}
+        <section className="shell pb-8 pt-28 md:pt-36">
+          <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-xs text-zinc-500">
+            <Link href={`/person?id=${personData.id}`} className="rounded transition-colors hover:text-white">
+              {personData.name}
+            </Link>
+            <IconChevronRight size={12} stroke={2} aria-hidden="true" />
+            <span className="text-zinc-300">Filmography</span>
+          </nav>
 
-              {/* Person Info */}
-              <div className="flex-1">
-                <h1 className="text-4xl lg:text-5xl font-bold text-white mb-4">
-                  {personData.name}
-                </h1>
-
-                <div className="text-gray-300 mb-6">
-                  <p className="text-lg mb-2">
-                    <span className="font-semibold">Known for:</span>{" "}
-                    {personData.known_for_department}
-                  </p>
-                  {personData.biography && (
-                    <p className="text-sm leading-relaxed max-w-2xl">
-                      {personData.biography.length > 300
-                        ? `${personData.biography.substring(0, 300)}...`
-                        : personData.biography}
-                    </p>
-                  )}
-                </div>
-
-                {/* Stats */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                  <div className="bg-gray-800 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-white">
-                      {personData.known_works?.length || 0}
-                    </div>
-                    <div className="text-gray-400 text-sm">Total Works</div>
-                  </div>
-                  <div className="bg-gray-800 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-white">
-                      {personData.known_works?.filter(
-                        (w) => w.media_type === "movie"
-                      ).length || 0}
-                    </div>
-                    <div className="text-gray-400 text-sm">Movies</div>
-                  </div>
-                  <div className="bg-gray-800 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-white">
-                      {personData.known_works?.filter(
-                        (w) => w.media_type === "tv"
-                      ).length || 0}
-                    </div>
-                    <div className="text-gray-400 text-sm">TV Shows</div>
-                  </div>
-                  <div className="bg-gray-800 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-white">
-                      {Math.round(personData.popularity || 0)}
-                    </div>
-                    <div className="text-gray-400 text-sm">Popularity</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Works Grid */}
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-              {!personData.known_works ||
-              personData.known_works.length === 0 ? (
-                <div className="col-span-full text-gray-400 text-center py-12">
-                  No works found.
-                </div>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end">
+            <div className="relative aspect-[3/4] w-24 flex-shrink-0 overflow-hidden rounded-xl bg-surface ring-1 ring-white/10 md:w-32">
+              {personData.profile_path ? (
+                <Image
+                  src={getTMDBImageUrl(personData.profile_path, IMAGE_CONFIG.SIZES.PROFILE.LARGE)}
+                  alt={personData.name}
+                  fill
+                  className="object-cover object-top"
+                  sizes="128px"
+                  priority
+                />
               ) : (
-                personData.known_works.map((work) => (
-                  <Link
-                    key={work.id}
-                    href={getWorkLink(work)}
-                    className="group block bg-gray-900 rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-200"
-                  >
-                    <div
-                      className="relative w-full"
-                      style={{ paddingBottom: "150%" }}
-                    >
-                      {work.poster_path ? (
-                        <Image
-                          src={getTMDBImageUrl(
-                            work.poster_path,
-                            IMAGE_CONFIG.SIZES.POSTER.MEDIUM
-                          )}
-                          alt={work.title}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 150px, 200px"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 bg-gray-700 flex items-center justify-center">
-                          <span className="text-gray-400 text-xs text-center px-2">
-                            {work.title}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-3">
-                      <h3 className="text-white text-base font-semibold truncate">
-                        {work.title}
-                      </h3>
-                      <div className="flex items-center justify-between mt-1">
-                        <span className="text-xs text-gray-400">
-                          {getMediaTypeLabel(work.media_type)}
-                        </span>
-                        <span className="text-xs text-gray-400">
-                          {formatDate(work.release_date)}
-                        </span>
-                      </div>
-                      {work.character && (
-                        <div className="text-xs text-gray-500 mt-1 truncate">
-                          as {work.character}
-                        </div>
-                      )}
-                    </div>
-                  </Link>
-                ))
+                <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+                  <IconUser size={36} stroke={1.25} className="text-zinc-600" aria-hidden="true" />
+                </div>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="mb-2 text-sm font-medium text-accent">
+                Known for {personData.known_for_department}
+              </p>
+              <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white text-balance md:text-6xl">
+                {personData.name}
+              </h1>
+              {personData.biography && (
+                <p className="mt-4 max-w-[68ch] text-[15px] leading-relaxed text-zinc-400 line-clamp-3">
+                  {personData.biography}
+                </p>
               )}
             </div>
           </div>
-        </div>
+
+          {/* Counts */}
+          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/[0.06] pt-6">
+            {[
+              { label: "Total Works", value: personData.known_works?.length || 0 },
+              { label: "Movies", value: personData.known_works?.filter((w) => w.media_type === "movie").length || 0 },
+              { label: "TV Shows", value: personData.known_works?.filter((w) => w.media_type === "tv").length || 0 },
+              { label: "Popularity", value: Math.round(personData.popularity || 0) },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <dt className="text-[13px] text-zinc-500">{stat.label}</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-white">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* Works Grid */}
+        <section className="shell pb-28 pt-4" aria-label="Works">
+          {!personData.known_works || personData.known_works.length === 0 ? (
+            <StateMessage icon={IconMovieOff} title="No works found" />
+          ) : (
+            <div className={POSTER_GRID}>
+              {personData.known_works.map((work, i) => (
+                <PosterCard
+                  key={`${work.media_type}-${work.id}`}
+                  href={getWorkLink(work)}
+                  title={work.title}
+                  image={
+                    work.poster_path
+                      ? getTMDBImageUrl(work.poster_path, IMAGE_CONFIG.SIZES.POSTER.MEDIUM)
+                      : null
+                  }
+                  meta={
+                    work.character
+                      ? `as ${work.character}`
+                      : `${getMediaTypeLabel(work.media_type)}, ${formatDate(work.release_date)}`
+                  }
+                  index={i % 20}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </>
   );

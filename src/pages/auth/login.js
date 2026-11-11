@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 import Link from "next/link";
-import Image from "next/image";
+import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react";
+import AuthShell, { authInput, authLabel } from "@/components/ui/AuthShell";
+import { btnPrimary } from "@/components/ui/StateMessage";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -48,113 +50,79 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#141414] flex items-center justify-center px-4">
-      <div className="max-w-md w-full">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <Link href="/">
-            <Image
-            src="/veflix.png"
-            alt="Veflix"
-              width={120}
-              height={120}
-              className="mx-auto"
-            />
+    <AuthShell
+      title="Sign In"
+      subtitle="Welcome back. Sign in to see your list."
+      footer={
+        <p>
+          New to Veflix?{" "}
+          <Link
+            href="/auth/register"
+            className="rounded font-semibold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-zinc-200"
+          >
+            Sign up now
           </Link>
+        </p>
+      }
+    >
+      {message && (
+        <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-zinc-100" role="status">
+          <IconCircleCheck size={18} stroke={1.75} className="mt-px flex-shrink-0 text-white" aria-hidden="true" />
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-6 flex items-start gap-2.5 rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-red-300" role="alert">
+          <IconAlertCircle size={18} stroke={1.75} className="mt-px flex-shrink-0 text-red-400" aria-hidden="true" />
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label htmlFor="email" className={authLabel}>
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={authInput}
+            placeholder="Enter your email"
+            required
+          />
         </div>
 
-        {/* Login Form */}
-        <div className="bg-black/75 backdrop-blur-sm rounded-lg p-8 border border-gray-800">
-          <h2 className="text-3xl font-bold text-white mb-6 text-center">
-            Sign In
-          </h2>
-
-          {message && (
-            <div className="bg-green-500/10 border border-green-500/20 text-green-400 px-4 py-3 rounded mb-4">
-              {message}
-            </div>
-          )}
-
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded mb-4">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-300 mb-2"
-              >
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                placeholder="Enter your email"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-300 mb-2"
-              >
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                placeholder="Enter your password"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-white font-bold py-3 px-4 rounded-md transition-colors duration-200"
-            >
-              {isLoading ? "Signing In..." : "Sign In"}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-gray-400">
-              New to Veflix?{" "}
-              <Link
-                href="/auth/register"
-                className="text-red-500 hover:text-red-400"
-              >
-                Sign up now
-              </Link>
-            </p>
-          </div>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 p-4 bg-gray-800/50 rounded-md">
-            <p className="text-sm text-gray-400 text-center">
-              <strong>Demo Credentials:</strong>
-              <br />
-              Email: demo@example.com
-              <br />
-              Password: password123
-            </p>
-          </div>
-
-          {/* Remove TMDB OAuth Button section */}
-
-          {/* Remove the divider and "Or continue with" text */}
+        <div>
+          <label htmlFor="password" className={authLabel}>
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={authInput}
+            placeholder="Enter your password"
+            required
+          />
         </div>
+
+        <button type="submit" disabled={isLoading} className={`${btnPrimary} h-12 w-full text-[15px]`}>
+          {isLoading ? "Signing In..." : "Sign In"}
+        </button>
+      </form>
+
+      {/* Demo Credentials */}
+      <div className="mt-6 rounded-lg border border-dashed border-white/15 px-4 py-3 text-sm text-zinc-400">
+        <p className="font-semibold text-zinc-200">Demo Credentials</p>
+        <p className="mt-1">Email: demo@example.com</p>
+        <p>Password: password123</p>
       </div>
-    </div>
+    </AuthShell>
   );
 }

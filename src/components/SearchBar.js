@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
+import { IconSearch, IconPhoto, IconStarFilled } from "@tabler/icons-react";
 import tmdbApi from "../services/tmdbApi";
 
 export default function SearchBar() {
@@ -103,30 +104,25 @@ export default function SearchBar() {
       {/* Search Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="text-gray-300 hover:text-gray-400 transition-colors"
+        className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200 cursor-pointer ${
+          isOpen ? "bg-white/10 text-white" : "text-zinc-300 hover:bg-white/5 hover:text-white"
+        }`}
         aria-label="Search"
+        aria-expanded={isOpen}
       >
-        <svg
-          className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-          />
-        </svg>
+        <IconSearch size={20} stroke={1.75} aria-hidden="true" />
       </button>
 
       {/* Search Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-96 bg-[#141414] border border-gray-700 rounded-lg shadow-xl z-50">
-          <form onSubmit={handleSearchSubmit} className="p-4">
-            <div className="flex items-center space-x-2 mb-3">
+        <div className="absolute right-0 z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-white/10 bg-surface shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
+          <form onSubmit={handleSearchSubmit} className="p-3">
+            <label htmlFor="header-search" className="sr-only">
+              Search movies and TV shows
+            </label>
+            <div className="mb-3 flex items-center gap-2">
               <input
+                id="header-search"
                 type="text"
                 value={query}
                 onChange={(e) => {
@@ -134,16 +130,17 @@ export default function SearchBar() {
                   if (validation) setValidation("");
                 }}
                 placeholder="Search movies, TV shows..."
-                className={`flex-1 bg-gray-800 text-white px-3 py-2 rounded-md border ${
+                aria-invalid={validation ? "true" : undefined}
+                className={`h-10 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm text-white placeholder:text-zinc-500 transition-colors ${
                   validation
-                    ? "border-red-500 focus:border-red-500"
-                    : "border-gray-600 focus:border-red-500"
+                    ? "border-accent focus:border-accent"
+                    : "border-white/10 focus:border-white/40"
                 } focus:outline-none`}
                 autoFocus
               />
               <button
                 type="submit"
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md transition-colors"
+                className="h-10 rounded-lg bg-accent px-4 text-sm font-semibold text-white transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] cursor-pointer"
               >
                 Search
               </button>
@@ -151,7 +148,7 @@ export default function SearchBar() {
 
             {validation && (
               <div
-                className="mt-1 text-red-400 text-sm"
+                className="-mt-1 mb-3 text-sm text-red-400"
                 role="alert"
                 aria-live="polite"
               >
@@ -160,7 +157,7 @@ export default function SearchBar() {
             )}
 
             {/* Search Type Tabs */}
-            <div className="flex space-x-1 mb-3">
+            <div className="flex gap-1 rounded-lg bg-background p-1">
               {[
                 { key: "multi", label: "All" },
                 { key: "movie", label: "Movies" },
@@ -170,10 +167,11 @@ export default function SearchBar() {
                   key={type.key}
                   type="button"
                   onClick={() => setSearchType(type.key)}
-                  className={`px-3 py-1 rounded text-sm transition-colors ${
+                  aria-pressed={searchType === type.key}
+                  className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                     searchType === type.key
-                      ? "bg-red-600 text-white"
-                      : "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                      ? "bg-surface-raised text-white"
+                      : "text-zinc-400 hover:text-white"
                   }`}
                 >
                   {type.label}
@@ -185,64 +183,58 @@ export default function SearchBar() {
           {/* Search Results */}
           <div className="max-h-96 overflow-y-auto">
             {isLoading ? (
-              <div className="p-4 text-center text-gray-400">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500 mx-auto"></div>
-                <p className="mt-2">Searching...</p>
+              <div className="space-y-1 border-t border-white/[0.06] p-3" aria-busy="true" aria-label="Searching">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 p-1">
+                    <div className="h-[60px] w-10 flex-shrink-0 rounded bg-white/[0.06] animate-pulse" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 w-2/3 rounded bg-white/[0.06] animate-pulse" />
+                      <div className="h-3 w-1/3 rounded bg-white/[0.06] animate-pulse" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : results.length > 0 ? (
-              <div className="border-t border-gray-700">
+              <div className="border-t border-white/[0.06] p-1.5">
                 {results.map((result) => (
                   <div
                     key={`${result.media_type}-${result.id}`}
                     onClick={() => handleResultClick(result)}
-                    className="flex items-center space-x-3 p-3 hover:bg-gray-800 cursor-pointer transition-colors border-b border-gray-700 last:border-b-0"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-white/5"
                   >
-                    <div className="flex-shrink-0 w-12 h-18">
+                    <div className="h-[60px] w-10 flex-shrink-0 overflow-hidden rounded">
                       {result.poster_path ? (
                         <Image
                           src={`https://image.tmdb.org/t/p/w92${result.poster_path}`}
                           alt={result.title || result.name}
                           width={48}
                           height={72}
-                          className="w-full h-full object-cover rounded"
+                          className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gray-700 rounded flex items-center justify-center">
-                          <svg
-                            className="w-6 h-6 text-gray-500"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
+                        <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+                          <IconPhoto size={18} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-white font-medium truncate">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="truncate text-sm font-medium text-white">
                         {result.title || result.name}
                       </h4>
-                      <div className="flex items-center space-x-2 text-sm text-gray-400">
+                      <div className="mt-0.5 flex items-center gap-3 text-xs text-zinc-400">
                         <span>
                           {result.media_type === "tv" ? "TV Show" : "Movie"}
                         </span>
                         {result.release_date && (
-                          <>
-                            <span>•</span>
-                            <span>
-                              {new Date(result.release_date).getFullYear()}
-                            </span>
-                          </>
+                          <span className="tabular-nums">
+                            {new Date(result.release_date).getFullYear()}
+                          </span>
                         )}
-                        {result.vote_average && (
-                          <>
-                            <span>•</span>
-                            <span>⭐ {result.vote_average.toFixed(1)}</span>
-                          </>
+                        {result.vote_average > 0 && (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <IconStarFilled size={11} className="text-accent" aria-hidden="true" />
+                            {result.vote_average.toFixed(1)}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -250,7 +242,7 @@ export default function SearchBar() {
                 ))}
               </div>
             ) : query.length >= 2 ? (
-              <div className="p-4 text-center text-gray-400">
+              <div className="border-t border-white/[0.06] p-6 text-center text-sm text-zinc-400">
                 No results found for &quot;{query}&quot;
               </div>
             ) : null}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { IconX, IconMovieOff } from "@tabler/icons-react";
 
 let ytApiReady = false;
 let ytApiLoading = false;
@@ -93,39 +94,38 @@ const TrailerModal = ({ isOpen, onClose, trailerUrl, movieTitle, onCompleted }) 
   const videoId = extractVideoId(trailerUrl);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-[#141414] bg-opacity-80" onClick={onClose} />
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 md:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${movieTitle} trailer`}
+    >
+      <div className="absolute inset-0 bg-black/85 backdrop-blur-sm hero-rise" onClick={onClose} />
 
-      <div className="relative w-full max-w-6xl mx-4 bg-[#141414] rounded-lg overflow-hidden shadow-2xl">
-        <div className="flex items-center justify-between p-4 bg-gray-900">
-          <h2 className="text-white text-xl font-semibold">
-            {movieTitle} - Trailer
+      <div className="relative w-full max-w-6xl hero-rise">
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <h2 className="truncate text-base font-semibold text-white md:text-lg">
+            {movieTitle} <span className="font-normal text-zinc-400">Trailer</span>
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors p-2 cursor-pointer"
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 cursor-pointer"
             aria-label="Close modal"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <IconX size={20} stroke={2} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+        <div className="relative w-full overflow-hidden rounded-xl bg-black shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10" style={{ paddingBottom: "56.25%" }}>
           {videoId ? (
             <div
               ref={playerContainerRef}
               className="absolute top-0 left-0 w-full h-full"
             />
           ) : (
-            <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-gray-800">
-              <div className="text-center text-white">
-                <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M10 8.64L15.27 12 10 15.36V8.64M8 5v14l11-7L8 5z" />
-                </svg>
-                <p className="text-lg">Trailer not available</p>
-              </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface text-center">
+              <IconMovieOff size={40} stroke={1.5} className="text-zinc-500" aria-hidden="true" />
+              <p className="text-base text-zinc-300">Trailer not available</p>
             </div>
           )}
         </div>

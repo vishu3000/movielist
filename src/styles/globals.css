@@ -1,21 +1,47 @@
 @import "tailwindcss";
 
+/*
+ * Veflix design tokens.
+ * Theme: one dark theme for the whole app (a streaming UI is watched in the dark).
+ * Colour: one accent (Veflix red), one neutral family (zinc). Red is reserved
+ *   for primary actions, ratings and active markers; nothing else is coloured.
+ * Shape: buttons + inputs 8px (rounded-lg), cards + images 12px (rounded-xl),
+ *   badges/chips 4px (rounded), icon buttons circular.
+ * Layers (z-index): sticky sub-nav 30, header + bottom nav 50,
+ *   dropdowns 60, modal 70.
+ */
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #0b0b0d;
+  --foreground: #f4f4f5;
+  --surface: #17171a;
+  --surface-raised: #202024;
+  --muted: #a1a1aa;
+  --accent: #e50914;
+  --accent-hover: #f6121d;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --font-sans: "TikTok Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
   margin: 0;
   padding: 0;
   /* bottom padding for mobile bottom nav */
@@ -26,6 +52,13 @@ body {
   body {
     padding-bottom: 4rem;
   }
+}
+
+/* Keyboard focus: visible ring on every interactive element */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Custom scrollbar for movie rows */
@@ -53,4 +86,69 @@ body {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Page content container: same gutters on every page */
+.shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1400px;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+  .shell {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Grid items fade up once as they arrive; --i staggers them */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.55s var(--ease-out-expo) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 35ms);
+}
+
+/* Hero copy enters once per slide */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-rise {
+  animation: hero-rise 0.7s var(--ease-out-expo) both;
+}
+
+/* Hero slide progress bar fills over the slide duration */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

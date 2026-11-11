@@ -85,14 +85,14 @@ export default function Home({ heroMovies }) {
         />
       </Head>
 
-      <div className="min-h-screen bg-[#141414]">
+      <div className="min-h-screen bg-background">
         {/* Header floats over hero */}
         <Header />
 
         {/* Full-viewport hero with trending feature */}
         <HomepageHero movies={heroMovies} />
 
-        {/* Continue Watching — only shown to logged-in users with incomplete trailers */}
+        {/* Continue Watching: only shown to logged-in users with incomplete trailers */}
         <ContinueWatchingCarousel />
 
         {/* Content rows */}

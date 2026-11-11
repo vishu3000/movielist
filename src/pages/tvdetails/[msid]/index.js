@@ -1,6 +1,9 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import Head from "next/head";
+import { IconMovieOff } from "@tabler/icons-react";
+import PageSkeleton from "@/components/ui/PageSkeleton";
+import StateMessage, { btnPrimary } from "@/components/ui/StateMessage";
 import TMDBApi from "../../../services/tmdbApi";
 import {
   Header,
@@ -58,12 +61,7 @@ const TVDetails = () => {
     return (
       <>
         <Head><title>Loading... | Veflix</title></Head>
-        <div className="min-h-screen bg-black flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 rounded-full border-2 border-red-600 border-t-transparent animate-spin" />
-            <p className="text-gray-500 text-sm">Loading TV show details...</p>
-          </div>
-        </div>
+        <PageSkeleton />
       </>
     );
   }
@@ -75,14 +73,15 @@ const TVDetails = () => {
           <title>TV Show Not Found | Veflix</title>
           <meta name="description" content="The requested TV show could not be found." />
         </Head>
-        <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4">
-          <p className="text-white text-lg">{error || "TV Show not found"}</p>
-          <button
-            onClick={() => router.push("/")}
-            className="bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer"
-          >
-            Back to Home
-          </button>
+        <div className="min-h-screen bg-background">
+          <Header />
+          <div className="shell pt-36">
+            <StateMessage icon={IconMovieOff} title={error || "TV Show not found"} body="It may have been removed, or the link is wrong.">
+              <button onClick={() => router.push("/")} className={btnPrimary}>
+                Back to Home
+              </button>
+            </StateMessage>
+          </div>
         </div>
       </>
     );
@@ -136,27 +135,20 @@ const TVDetails = () => {
         )}
       </Head>
 
-      <div className="min-h-screen bg-black">
+      <div className="min-h-screen bg-background">
         <Header />
 
         <MovieHero movie={tvShow} onTrailerClick={handleTrailerClick} />
 
-        <div className="border-t border-white/[0.04]" />
-
         {/* Cast */}
         {tvShow.cast?.length > 0 && (
-          <div className="px-6 md:px-10 py-10 max-w-7xl mx-auto">
-            <Cast cast={tvShow.cast} />
-          </div>
+          <Cast cast={tvShow.cast} />
         )}
-
-        {tvShow.cast?.length > 0 && <div className="border-t border-white/[0.04]" />}
 
         {/* Seasons / Episodes */}
         {tvShow.seasons?.length > 0 && (
           <>
             <Seasons tvShow={tvShow} msid={msid} />
-            <div className="border-t border-white/[0.04]" />
           </>
         )}
 
@@ -166,18 +158,13 @@ const TVDetails = () => {
         {/* Streaming Providers */}
         {tvShow.streamingProviders?.available && (
           <>
-            <div className="border-t border-white/[0.04]" />
-            <div className="px-6 md:px-10 py-10 max-w-7xl mx-auto">
-              <h2 className="text-white text-xl font-semibold tracking-tight mb-6">Where to Watch</h2>
-              <StreamingProviders streamingProviders={tvShow.streamingProviders} />
-            </div>
+            <StreamingProviders streamingProviders={tvShow.streamingProviders} />
           </>
         )}
 
         {/* More Like This */}
         {tvShow.moreLikeThis?.length > 0 && (
           <>
-            <div className="border-t border-white/[0.04]" />
             <MoreLikeThis movies={tvShow.moreLikeThis} />
           </>
         )}

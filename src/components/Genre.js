@@ -4,30 +4,16 @@ const Genre = ({ genres }) => {
   }
 
   return (
-    <div className="flex flex-wrap gap-3 mb-8">
+    <ul className="flex flex-wrap gap-2" aria-label="Genres">
       {genres.map((genre, index) => (
-        <div
+        <li
           key={index}
-          className={`
-            bg-transparent
-            px-4 py-2 
-            rounded-full 
-            text-gray-300
-            border-gray-300
-            text-sm 
-            font-medium 
-            border
-            hover:scale-105 
-            
-            transition-all
-            duration-200
-            shadow-md
-          `}
+          className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[13px] font-medium text-zinc-200 backdrop-blur-sm"
         >
           {genre}
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };
 

@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
+import { IconDeviceTv, IconMovie, IconSearch } from "@tabler/icons-react";
+import PosterCard, { PosterSkeleton, POSTER_GRID } from "@/components/ui/PosterCard";
+import SegmentedTabs from "@/components/ui/SegmentedTabs";
+import StateMessage, { btnPrimary, btnGhost } from "@/components/ui/StateMessage";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import tmdbApi from "../services/tmdbApi";
-import MovieCard from "../components/MovieCard";
 import Header from "../components/Header";
 
 export default function SearchResults() {
@@ -113,12 +116,16 @@ export default function SearchResults() {
         <Head>
           <title>Search - Veflix</title>
         </Head>
-        <Header />
-        <div className="pt-24 px-4 md:px-8">
-          <div className="text-center text-gray-400">
-            <h1 className="text-2xl font-bold mb-4">Search</h1>
-            <p>Enter a search query to find movies and TV shows.</p>
-          </div>
+        <div className="min-h-screen bg-background">
+          <Header />
+          <section className="shell pb-28 pt-28 md:pt-36">
+            <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-white md:text-6xl">Search</h1>
+            <StateMessage
+              icon={IconSearch}
+              title="Search movies and TV shows"
+              body="Use the search button in the header to find a title."
+            />
+          </section>
         </div>
       </>
     );
@@ -140,113 +147,79 @@ export default function SearchResults() {
           />
         )}
       </Head>
-      <Header />
+      <div className="min-h-screen bg-background">
+        <Header />
 
-      <div className="pt-24 px-4 md:px-8">
-        {/* Search Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-4">
-            Search Results for &quot;{query}&quot;
+        <section className="shell pb-6 pt-28 md:pt-36">
+          <p className="mb-2 text-sm text-zinc-500">Search results for</p>
+          <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white text-balance break-words md:text-6xl">
+            &ldquo;{query}&rdquo;
           </h1>
 
-          {/* Search Type Tabs */}
-          <div className="flex space-x-2 mb-6">
-            {[
-              { key: "multi", label: "All" },
-              { key: "movie", label: "Movies" },
-              { key: "tv", label: "TV Shows" },
-            ].map((type) => (
-              <button
-                key={type.key}
-                onClick={() => handleTypeChange(type.key)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  currentType === type.key
-                    ? "bg-red-600 text-white"
-                    : "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                }`}
-              >
-                {type.label}
-              </button>
-            ))}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+            <SegmentedTabs
+              label="Result type"
+              tabs={[
+                { id: "multi", label: "All" },
+                { id: "movie", label: "Movies", icon: IconMovie },
+                { id: "tv", label: "TV Shows", icon: IconDeviceTv },
+              ]}
+              active={currentType}
+              onChange={handleTypeChange}
+              className="w-fit"
+            />
+            {!isLoading && results.length > 0 && (
+              <p className="text-sm tabular-nums text-zinc-500" aria-live="polite">
+                {results.length} result{results.length !== 1 ? "s" : ""}
+              </p>
+            )}
           </div>
-        </div>
+        </section>
 
         {/* Results */}
-        {isLoading ? (
-          <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500"></div>
-            <span className="ml-4 text-gray-400">Searching...</span>
-          </div>
-        ) : results.length > 0 ? (
-          <div>
-            <p className="text-gray-400 mb-6">
-              Found {results.length} result{results.length !== 1 ? "s" : ""}
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-              {results.map((result) => (
-                <div
-                  key={`${result.media_type}-${result.id}`}
-                  onClick={() => handleResultClick(result)}
-                  className="cursor-pointer"
-                >
-                  <MovieCard
-                    movie={{
-                      id: result.id,
-                      title: result.title || result.name,
-                      poster: result.poster_path
-                        ? `https://image.tmdb.org/t/p/w500${result.poster_path}`
-                        : null,
-                      year: result.release_date
-                        ? new Date(result.release_date).getFullYear()
-                        : result.first_air_date
-                        ? new Date(result.first_air_date).getFullYear()
-                        : "N/A",
-                      rating: result.vote_average
-                        ? result.vote_average.toFixed(1)
-                        : "N/A",
-                      mediaType: result.media_type,
-                    }}
-                  />
-                </div>
+        <section className="shell pb-28 pt-4" aria-label="Results">
+          {isLoading ? (
+            <div className={POSTER_GRID} aria-busy="true" aria-label="Searching">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <PosterSkeleton key={i} />
               ))}
             </div>
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <div className="text-gray-400 mb-4">
-              <svg
-                className="w-16 h-16 mx-auto mb-4"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <h2 className="text-xl font-semibold mb-2">No results found</h2>
-              <p>
-                Try adjusting your search terms or browse our categories
-                instead.
-              </p>
+          ) : results.length > 0 ? (
+            <div className={POSTER_GRID}>
+              {results.map((result, i) => {
+                const year = result.release_date
+                  ? new Date(result.release_date).getFullYear()
+                  : result.first_air_date
+                  ? new Date(result.first_air_date).getFullYear()
+                  : null;
+                return (
+                  <PosterCard
+                    key={`${result.media_type}-${result.id}`}
+                    onClick={() => handleResultClick(result)}
+                    title={result.title || result.name}
+                    image={result.poster_path ? `https://image.tmdb.org/t/p/w342${result.poster_path}` : null}
+                    meta={[result.media_type === "tv" ? "TV Show" : "Movie", year].filter(Boolean).join(", ")}
+                    rating={result.vote_average || null}
+                    index={i % 20}
+                  />
+                );
+              })}
             </div>
-            <div className="flex justify-center space-x-4">
-              <button
-                onClick={() => router.push("/moviehub")}
-                className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition-colors"
-              >
+          ) : (
+            <StateMessage
+              icon={IconSearch}
+              title="No results found"
+              body="Try adjusting your search terms or browse our categories instead."
+            >
+              <button onClick={() => router.push("/moviehub")} className={btnPrimary}>
                 Browse Movies
               </button>
-              <button
-                onClick={() => router.push("/tvserieshub")}
-                className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition-colors"
-              >
+              <button onClick={() => router.push("/tvserieshub")} className={btnGhost}>
                 Browse TV Shows
               </button>
-            </div>
-          </div>
-        )}
+            </StateMessage>
+          )}
+        </section>
       </div>
     </>
   );

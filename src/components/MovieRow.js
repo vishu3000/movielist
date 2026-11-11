@@ -1,22 +1,33 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconPlayerPlayFilled,
+  IconStarFilled,
+} from "@tabler/icons-react";
 
 const TYPE_CONFIG = {
-  movie: { label: "FILM", color: "bg-red-600", accent: "#ef4444" },
-  tv: { label: "SERIES", color: "bg-violet-600", accent: "#7c3aed" },
+  movie: { label: "Film" },
+  tv: { label: "Series" },
 };
 
 function StarRating({ score }) {
   if (!score) return null;
   const pct = Math.round(score * 10);
-  const color = pct >= 70 ? "text-green-400" : pct >= 50 ? "text-yellow-400" : "text-red-400";
   return (
-    <span className={`text-xs font-bold ${color}`}>{pct}%</span>
+    <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-zinc-200">
+      <IconStarFilled size={11} className="text-accent" aria-hidden="true" />
+      {pct}%
+    </span>
   );
 }
 
-export default function MovieRow({ title, url, type = "movie" }) {
+const arrowBtn =
+  "w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-zinc-400 hover:border-white/30 hover:text-white hover:bg-white/5 active:scale-95 disabled:opacity-25 disabled:pointer-events-none transition-[color,background-color,border-color,transform,opacity] duration-150 cursor-pointer";
+
+export default function MovieRow({ title, url, type = "movie", variant = "backdrop" }) {
   const [items, setItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -63,6 +74,8 @@ export default function MovieRow({ title, url, type = "movie" }) {
   const trim = (t) => t.trim().replace(/\s+/g, "_").toLowerCase();
   const getTitle = (item) => (type === "tv" ? item.name : item.title);
   const getLink = (item) => (type === "tv" ? `/tvdetails/${item.id}` : `/moviedetails/${item.id}`);
+  const getPoster = (item) =>
+    item.poster_path ? `https://image.tmdb.org/t/p/w342${item.poster_path}` : null;
   const getImage = (item) =>
     item.backdrop_path
       ? `https://image.tmdb.org/t/p/w500${item.backdrop_path}`
@@ -70,23 +83,30 @@ export default function MovieRow({ title, url, type = "movie" }) {
       ? `https://image.tmdb.org/t/p/w342${item.poster_path}`
       : null;
 
+  const isBackdrop = variant === "backdrop";
+  const isRanked = variant === "ranked";
+  const cardWidth = isBackdrop
+    ? "w-[70vw] sm:w-64 lg:w-72"
+    : isRanked
+    ? "w-[50vw] sm:w-52 lg:w-56"
+    : "w-[38vw] sm:w-40 lg:w-44";
+
+  const track =
+    "flex snap-x gap-3 overflow-x-scroll scrollbar-hide scroll-px-4 px-4 pb-2 md:scroll-px-10 md:gap-4 md:px-10 min-[1480px]:px-[calc((100vw-1400px)/2+2.5rem)]";
+
   if (isLoading) {
     return (
-      <div className="mb-6 px-4 md:px-12">
-        {/* Skeleton header */}
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-1 h-6 bg-gray-700 rounded-full" />
-          <div className="h-5 w-40 bg-gray-800 rounded animate-pulse" />
-          <div className="h-5 w-14 bg-gray-800 rounded-full animate-pulse" />
+      <div className="mb-12" aria-busy="true">
+        <div className="shell mb-4">
+          <div className="h-6 w-44 rounded-md bg-white/[0.05] animate-pulse" />
         </div>
-        {/* Skeleton cards */}
-        <div className="flex gap-3">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <div key={i} className="flex-shrink-0 w-48 md:w-60 rounded-xl overflow-hidden">
-              <div className="h-28 md:h-36 bg-gray-800 animate-pulse" />
-              <div className="bg-gray-900 px-2 py-2 space-y-1.5">
-                <div className="h-3 w-3/4 bg-gray-700 rounded animate-pulse" />
-                <div className="h-3 w-1/3 bg-gray-700 rounded animate-pulse" />
+        <div className={`${track} overflow-hidden`}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className={`${cardWidth} flex-shrink-0`}>
+              <div className={`${isBackdrop ? "aspect-video" : "aspect-[2/3]"} rounded-xl bg-white/[0.05] animate-pulse`} />
+              <div className="space-y-2 px-0.5 pt-3">
+                <div className="h-3 w-3/4 rounded bg-white/[0.05] animate-pulse" />
+                <div className="h-3 w-1/3 rounded bg-white/[0.05] animate-pulse" />
               </div>
             </div>
           ))}
@@ -98,78 +118,57 @@ export default function MovieRow({ title, url, type = "movie" }) {
   if (items.length === 0) return null;
 
   return (
-    <div className="mb-6 group/row">
+    <section className="mb-12 group/row" aria-label={title}>
       {/* Row header */}
-      <div className="flex items-center justify-between px-4 md:px-12 mb-4">
-        <div className="flex items-center gap-3">
-          {/* Accent bar */}
-          <div
-            className="w-1 h-6 rounded-full flex-shrink-0"
-            style={{ background: cfg.accent }}
-          />
-          <Link
-            href={`/movielist?category=${trim(title)}&platform=${type}`}
-            className="group/title flex items-center gap-2"
-          >
-            <h2 className="text-white text-xl md:text-2xl font-bold tracking-wide">{title}</h2>
-            <span
-              className="text-xs font-semibold opacity-0 group-hover/title:opacity-100 transition-all duration-200 flex items-center gap-0.5"
-              style={{ color: cfg.accent }}
-            >
-              See All
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-              </svg>
-            </span>
-          </Link>
-          {/* Type badge */}
-          <span className={`${cfg.color} text-white text-[10px] font-black px-2 py-0.5 rounded-full tracking-widest`}>
+      <div className="shell mb-4 flex items-end justify-between">
+        <Link
+          href={`/movielist?category=${trim(title)}&platform=${type}`}
+          className="group/title flex items-baseline gap-3 rounded-md"
+        >
+          <h2 className="text-xl font-semibold tracking-tight text-white md:text-2xl">{title}</h2>
+          <span className="self-center rounded border border-white/10 px-1.5 py-px text-[11px] font-medium text-zinc-400">
             {cfg.label}
           </span>
-        </div>
+          <span className="flex items-center gap-0.5 text-xs font-medium text-zinc-400 opacity-0 -translate-x-1 transition-[opacity,transform,color] duration-200 group-hover/title:translate-x-0 group-hover/title:opacity-100 group-hover/title:text-white group-focus-visible/title:opacity-100">
+            See All
+            <IconChevronRight size={14} stroke={2} aria-hidden="true" />
+          </span>
+        </Link>
 
-        {/* Scroll arrows in header */}
-        <div className="hidden md:flex items-center gap-1">
+        {/* Scroll arrows */}
+        <div className="hidden items-center gap-1.5 md:flex">
           <button
             onClick={() => scroll("left")}
             disabled={!canScrollLeft}
-            className="w-7 h-7 rounded-full border border-gray-700 flex items-center justify-center text-gray-400 hover:border-gray-400 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-150 cursor-pointer"
+            className={arrowBtn}
+            aria-label={`Scroll ${title} left`}
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-            </svg>
+            <IconChevronLeft size={16} stroke={2} aria-hidden="true" />
           </button>
           <button
             onClick={() => scroll("right")}
             disabled={!canScrollRight}
-            className="w-7 h-7 rounded-full border border-gray-700 flex items-center justify-center text-gray-400 hover:border-gray-400 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-150 cursor-pointer"
+            className={arrowBtn}
+            aria-label={`Scroll ${title} right`}
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-            </svg>
+            <IconChevronRight size={16} stroke={2} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Cards */}
       <div className="relative">
-        {/* Left fade */}
         {canScrollLeft && (
-          <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-[#141414] to-transparent z-10 pointer-events-none" />
+          <div className="pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-12 bg-gradient-to-r from-background to-transparent md:w-20" />
         )}
-        {/* Right fade */}
         {canScrollRight && (
-          <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-[#141414] to-transparent z-10 pointer-events-none" />
+          <div className="pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-12 bg-gradient-to-l from-background to-transparent md:w-20" />
         )}
 
-        <div
-          ref={rowRef}
-          onScroll={updateScrollState}
-          className="flex gap-3 overflow-x-scroll scrollbar-hide px-4 md:px-12 pb-2"
-        >
-          {items.map((item, idx) => {
-            const imgSrc = getImage(item);
+        <div ref={rowRef} onScroll={updateScrollState} className={track}>
+          {(isRanked ? items.slice(0, 10) : items).map((item, idx) => {
             const itemTitle = getTitle(item);
+            const imgSrc = isBackdrop ? getImage(item) : getPoster(item) || getImage(item);
             const score = item.vote_average || null;
             const year = (item.release_date || item.first_air_date || "").slice(0, 4);
 
@@ -177,67 +176,57 @@ export default function MovieRow({ title, url, type = "movie" }) {
               <Link
                 key={item.id}
                 href={getLink(item)}
-                className="flex-shrink-0 group/card cursor-pointer"
+                className={`group/card ${cardWidth} flex-shrink-0 snap-start cursor-pointer rounded-xl`}
               >
-                <div className="w-44 md:w-56 lg:w-64 rounded-xl overflow-hidden bg-[#1c1c1e] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-2 group-hover/card:shadow-2xl"
-                  style={{ "--accent": cfg.accent }}
-                >
-                  {/* Thumbnail */}
-                  <div className="relative h-24 md:h-32 lg:h-36 overflow-hidden">
-                    {imgSrc ? (
-                      <Image
-                        src={imgSrc}
-                        alt={itemTitle}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover/card:scale-110"
-                        loading="lazy"
-                        sizes="(max-width: 768px) 176px, (max-width: 1024px) 224px, 256px"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center p-2">
-                        <span className="text-gray-500 text-xs text-center">{itemTitle}</span>
-                      </div>
-                    )}
+                <div className={isRanked ? "flex gap-1" : ""}>
+                  {/* Rank numeral, ranked rows only: sits beside the poster, baseline on its bottom edge */}
+                  {isRanked && (
+                    <span
+                      aria-hidden="true"
+                      className="flex flex-shrink-0 items-end pb-[46px] select-none text-[80px] font-black leading-[0.75] tracking-tighter text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.45)] transition-[-webkit-text-stroke-color] duration-300 group-hover/card:[-webkit-text-stroke:1.5px_rgba(255,255,255,0.9)] lg:text-[96px]"
+                    >
+                      {idx + 1}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    {/* Image */}
+                    <div
+                      className={`relative ${isBackdrop ? "aspect-video" : "aspect-[2/3]"} min-w-0 flex-1 overflow-hidden rounded-xl bg-surface ring-1 ring-inset ring-white/[0.06] transition-[box-shadow,transform] duration-300 ease-out group-hover/card:-translate-y-1 group-hover/card:ring-white/25 group-hover/card:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]`}
+                    >
+                      {imgSrc ? (
+                        <Image
+                          src={imgSrc}
+                          alt={itemTitle}
+                          fill
+                          className="object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.04]"
+                          loading="lazy"
+                          sizes={isBackdrop ? "(max-width: 640px) 70vw, 288px" : "(max-width: 640px) 46vw, 208px"}
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-surface-raised p-2">
+                          <span className="text-center text-xs text-zinc-500">{itemTitle}</span>
+                        </div>
+                      )}
 
-                    {/* Rank number for first 10 */}
-                    {idx < 10 && (
-                      <div className="absolute top-2 left-2 z-10">
-                        <span className="text-white text-xs font-black bg-black/60 backdrop-blur-sm px-1.5 py-0.5 rounded">
-                          #{idx + 1}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Play button overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover/card:bg-black/50 transition-all duration-300">
-                      <div
-                        className="w-11 h-11 rounded-full flex items-center justify-center scale-0 group-hover/card:scale-100 transition-transform duration-300 shadow-lg"
-                        style={{ background: cfg.accent }}
-                      >
-                        <svg className="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      </div>
+                      {/* Play affordance on hover (backdrop cards) */}
+                      {isBackdrop && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover/card:bg-black/35">
+                          <div className="flex h-11 w-11 scale-75 items-center justify-center rounded-full bg-white text-zinc-950 opacity-0 shadow-lg transition-[transform,opacity] duration-300 ease-out group-hover/card:scale-100 group-hover/card:opacity-100">
+                            <IconPlayerPlayFilled size={18} className="ml-0.5" aria-hidden="true" />
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  </div>
-
-                  {/* Info strip — always visible */}
-                  <div className="px-3 py-2.5 bg-[#1c1c1e] group-hover/card:bg-[#252528] transition-colors duration-200">
-                    <p className="text-white text-xs font-semibold truncate leading-snug mb-1">
+                  {/* Info sits on the page, under the image */}
+                  <div className="px-0.5 pt-2.5">
+                    <p className="mb-0.5 truncate text-[13px] font-medium leading-snug text-zinc-100 transition-colors duration-200 group-hover/card:text-white">
                       {itemTitle}
                     </p>
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        {year && <span className="text-gray-500 text-[10px]">{year}</span>}
-                        <span
-                          className="text-[10px] font-bold px-1.5 py-0.5 rounded-sm"
-                          style={{ background: cfg.accent + "22", color: cfg.accent }}
-                        >
-                          {cfg.label}
-                        </span>
-                      </div>
+                      <span className="text-[12px] tabular-nums text-zinc-500">{year}</span>
                       <StarRating score={score} />
                     </div>
+                  </div>
                   </div>
                 </div>
               </Link>
@@ -245,6 +234,6 @@ export default function MovieRow({ title, url, type = "movie" }) {
           })}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

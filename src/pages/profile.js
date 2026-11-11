@@ -3,23 +3,32 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Link from "next/link";
-import MovieCard from "../components/MovieCard";
 import {
   IconPencil,
   IconCamera,
   IconCheck,
   IconX,
   IconLoader2,
+  IconLogout,
+  IconBookmark,
+  IconPlayerPlay,
+  IconPlayerPlayFilled,
+  IconAlertTriangle,
 } from "@tabler/icons-react";
+import PosterCard, { PosterSkeleton, POSTER_GRID } from "../components/ui/PosterCard";
+import StateMessage, { btnPrimary, btnGhost } from "../components/ui/StateMessage";
+
+const toPosterUrl = (p) =>
+  !p ? null : p.startsWith("http") ? p : `https://image.tmdb.org/t/p/w342${p}`;
 
 function Avatar({ name, image, size = "lg" }) {
   const sizeClass =
-    size === "lg" ? "w-24 h-24 text-3xl" : "w-10 h-10 text-base";
+    size === "lg" ? "w-24 h-24 text-3xl md:w-28 md:h-28" : "w-10 h-10 text-base";
 
   if (image) {
     return (
       <div
-        className={`${sizeClass} rounded-full overflow-hidden ring-4 ring-rose-600/30 flex-shrink-0`}
+        className={`${sizeClass} rounded-full overflow-hidden ring-1 ring-white/15 flex-shrink-0`}
       >
         <img
           src={image}
@@ -41,98 +50,24 @@ function Avatar({ name, image, size = "lg" }) {
 
   return (
     <div
-      className={`${sizeClass} rounded-full bg-gradient-to-br from-rose-600 to-rose-900 flex items-center justify-center font-bold text-white select-none ring-4 ring-rose-600/30 flex-shrink-0`}
+      className={`${sizeClass} rounded-full bg-zinc-700 flex items-center justify-center font-bold text-white select-none ring-1 ring-white/15 flex-shrink-0`}
     >
       {initials}
     </div>
   );
 }
 
-function StatPill({ label, value }) {
-  return (
-    <div className="flex flex-col items-center px-6 py-3 rounded-xl bg-white/5 border border-white/10 min-w-[90px]">
-      <span className="text-2xl font-bold text-white">{value}</span>
-      <span className="text-xs text-gray-400 mt-0.5 uppercase tracking-wide">
-        {label}
-      </span>
-    </div>
-  );
-}
-
-function SignOutIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-4 h-4"
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={2}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
-      />
-    </svg>
-  );
-}
-
-function BookmarkIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-5 h-5"
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.8}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"
-      />
-    </svg>
-  );
-}
-
-function PlayIcon({ className = "w-5 h-5" }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.8}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"
-      />
-    </svg>
-  );
-}
-
 function EmptyTrailerHistory() {
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-4">
-      <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-2">
-        <PlayIcon className="w-8 h-8 text-gray-500" />
-      </div>
-      <h3 className="text-lg font-semibold text-white">No trailers watched yet</h3>
-      <p className="text-gray-400 text-sm text-center max-w-xs">
-        Play trailers on movie and TV show pages to build your watch history.
-      </p>
-      <Link
-        href="/"
-        className="mt-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-colors duration-200 cursor-pointer"
-      >
+    <StateMessage
+      icon={IconPlayerPlay}
+      title="No trailers watched yet"
+      body="Play trailers on movie and TV show pages to build your watch history."
+    >
+      <Link href="/" className={btnPrimary}>
         Browse Content
       </Link>
-    </div>
+    </StateMessage>
   );
 }
 
@@ -151,21 +86,15 @@ function timeAgo(date) {
 
 function EmptyWatchlist() {
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-4">
-      <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-2">
-        <BookmarkIcon />
-      </div>
-      <h3 className="text-lg font-semibold text-white">Your list is empty</h3>
-      <p className="text-gray-400 text-sm text-center max-w-xs">
-        Add movies and TV shows to your watchlist and they&apos;ll appear here.
-      </p>
-      <Link
-        href="/"
-        className="mt-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-colors duration-200 cursor-pointer"
-      >
+    <StateMessage
+      icon={IconBookmark}
+      title="Your list is empty"
+      body="Add movies and TV shows to your watchlist and they'll appear here."
+    >
+      <Link href="/" className={btnPrimary}>
         Browse Content
       </Link>
-    </div>
+    </StateMessage>
   );
 }
 
@@ -349,8 +278,17 @@ export default function Profile() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-gray-700 border-t-rose-500 rounded-full animate-spin" />
+      <div className="min-h-screen bg-background" aria-busy="true" aria-label="Loading profile">
+        <Header />
+        <div className="shell pt-32">
+          <div className="flex items-end gap-6">
+            <div className="h-24 w-24 rounded-full bg-white/[0.06] animate-pulse md:h-28 md:w-28" />
+            <div className="space-y-3 pb-2">
+              <div className="h-10 w-64 rounded-lg bg-white/[0.06] animate-pulse" />
+              <div className="h-4 w-40 rounded bg-white/[0.04] animate-pulse" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -360,25 +298,24 @@ export default function Profile() {
   const movieCount = watchlist.filter((i) => i.mediaType === "movie").length;
   const tvCount = watchlist.filter((i) => i.mediaType === "tv").length;
 
+  const sectionHead = (Icon, title, extra) => (
+    <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <Icon size={20} stroke={1.75} className="text-zinc-500" aria-hidden="true" />
+      <h2 className="text-xl font-semibold tracking-tight text-white md:text-2xl">{title}</h2>
+      {extra}
+    </div>
+  );
+
   return (
-    <div
-      className="min-h-screen text-white"
-      style={{ background: "linear-gradient(180deg, #0d0d1a 0%, #0a0a0a 100%)" }}
-    >
+    <div className="min-h-screen bg-background text-white">
       <Header />
 
-      {/* ── Profile Hero ── */}
-      <div className="relative pt-24 pb-10 px-4 md:px-8 overflow-hidden">
-        {/* Background glow */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-10 blur-3xl pointer-events-none"
-          style={{ background: "radial-gradient(ellipse, #e11d48 0%, transparent 70%)" }}
-        />
-
-        <div className="relative max-w-5xl mx-auto">
-          <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6">
-            {/* Avatar — clickable overlay in edit mode */}
-            <div className="relative group flex-shrink-0">
+      {/* Profile header */}
+      <section className="relative overflow-hidden border-b border-white/[0.06]">
+        <div className="shell relative pb-10 pt-28 md:pt-36">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
+            {/* Avatar, clickable overlay in edit mode */}
+            <div className="relative group flex-shrink-0 self-start sm:self-auto">
               <Avatar
                 name={editing ? editName : session.user.name}
                 image={editing ? (editImage ?? session.user.image) : session.user.image}
@@ -388,7 +325,7 @@ export default function Profile() {
                 <>
                   <label
                     htmlFor="avatar-upload"
-                    className="absolute inset-0 rounded-full bg-black/60 flex flex-col items-center justify-center gap-1 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                    className="absolute inset-0 rounded-full bg-black/60 flex flex-col items-center justify-center gap-1 cursor-pointer opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200"
                     aria-label="Change profile photo"
                   >
                     <IconCamera className="w-6 h-6 text-white" />
@@ -405,15 +342,11 @@ export default function Profile() {
               )}
             </div>
 
-            {/* Name + email — or edit form */}
-            <div className="flex-1 text-center sm:text-left min-w-0">
-              <p className="text-xs uppercase tracking-widest text-rose-400 font-semibold mb-1">
-                Member
-              </p>
-
+            {/* Name + email, or the edit form */}
+            <div className="min-w-0 flex-1">
               {editing ? (
-                <div>
-                  <label htmlFor="edit-name" className="sr-only">
+                <div className="max-w-md">
+                  <label htmlFor="edit-name" className="mb-2 block text-sm font-medium text-zinc-300">
                     Display name
                   </label>
                   <input
@@ -423,31 +356,29 @@ export default function Profile() {
                     onChange={(e) => setEditName(e.target.value)}
                     maxLength={60}
                     autoFocus
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                    aria-invalid={saveError ? "true" : undefined}
+                    aria-describedby="edit-name-help"
+                    className="h-12 w-full rounded-lg border border-white/15 bg-surface px-4 text-xl font-semibold text-white focus:border-white/50 focus:outline-none"
                   />
-                  {saveError && (
-                    <p className="text-rose-400 text-sm mt-1" role="alert">
+                  {saveError ? (
+                    <p id="edit-name-help" className="mt-2 text-sm text-red-400" role="alert">
                       {saveError}
                     </p>
+                  ) : (
+                    <p id="edit-name-help" className="mt-2 text-sm text-zinc-500">
+                      Up to 60 characters. Hover your photo to change it.
+                    </p>
                   )}
-                  <div className="flex items-center gap-2 mt-3">
-                    <button
-                      onClick={handleSave}
-                      disabled={saving}
-                      className="flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors duration-200 cursor-pointer"
-                    >
+                  <div className="mt-4 flex items-center gap-2">
+                    <button onClick={handleSave} disabled={saving} className={`${btnPrimary} h-10`}>
                       {saving ? (
                         <IconLoader2 className="w-4 h-4 animate-spin" />
                       ) : (
                         <IconCheck className="w-4 h-4" />
                       )}
-                      {saving ? "Saving…" : "Save"}
+                      {saving ? "Saving..." : "Save"}
                     </button>
-                    <button
-                      onClick={handleEditCancel}
-                      disabled={saving}
-                      className="flex items-center gap-2 px-4 py-2 border border-white/10 hover:border-white/30 text-gray-400 hover:text-white text-sm rounded-lg transition-all duration-200 cursor-pointer"
-                    >
+                    <button onClick={handleEditCancel} disabled={saving} className={`${btnGhost} h-10`}>
                       <IconX className="w-4 h-4" />
                       Cancel
                     </button>
@@ -455,196 +386,167 @@ export default function Profile() {
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-2 justify-center sm:justify-start">
-                    <h1 className="text-3xl md:text-4xl font-bold text-white leading-tight">
+                  <div className="flex items-center gap-2">
+                    <h1 className="truncate text-4xl font-extrabold leading-[1.05] tracking-tight text-white md:text-5xl">
                       {session.user.name}
                     </h1>
                     <button
                       onClick={handleEditStart}
                       aria-label="Edit profile"
-                      className="p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition-all duration-200 cursor-pointer"
+                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                     >
                       <IconPencil className="w-4 h-4" />
                     </button>
                   </div>
-                  <p className="text-gray-400 text-sm mt-1">{session.user.email}</p>
+                  <p className="mt-1 text-sm text-zinc-400">{session.user.email}</p>
                 </>
               )}
             </div>
 
-            {/* Sign out — hidden during edit mode */}
+            {/* Sign out, hidden during edit mode */}
             {!editing && (
               <button
                 onClick={() => signOut({ callbackUrl: "/auth/login" })}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/30 text-sm transition-all duration-200 cursor-pointer"
+                className={`${btnGhost} h-10 self-start sm:self-auto`}
               >
-                <SignOutIcon />
+                <IconLogout size={16} stroke={1.75} aria-hidden="true" />
                 Sign out
               </button>
             )}
           </div>
 
-          {/* Stats row */}
-          <div className="flex flex-wrap justify-center sm:justify-start gap-3 mt-8">
-            <StatPill label="Watchlist" value={watchlist.length} />
-            <StatPill label="Movies" value={movieCount} />
-            <StatPill label="TV Shows" value={tvCount} />
-          </div>
+          {/* Stats */}
+          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+            {[
+              { label: "Watchlist", value: watchlist.length },
+              { label: "Movies", value: movieCount },
+              { label: "TV Shows", value: tvCount },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <dt className="text-[13px] text-zinc-500">{stat.label}</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-white">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </div>
+      </section>
 
-      {/* ── Divider ── */}
-      <div className="border-t border-white/5 mx-4 md:mx-8" />
-
-      {/* ── My List Section ── */}
-      <div className="px-4 md:px-8 py-10 max-w-5xl mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <BookmarkIcon />
-          <h2 className="text-xl font-bold text-white">My List</h2>
-          {!wlLoading && !wlError && watchlist.length > 0 && (
-            <span className="ml-auto text-sm text-gray-500">
+      {/* My List */}
+      <section className="shell py-12" aria-label="My List">
+        {sectionHead(
+          IconBookmark,
+          "My List",
+          !wlLoading && !wlError && watchlist.length > 0 && (
+            <span className="ml-auto text-sm tabular-nums text-zinc-500">
               {watchlist.length} title{watchlist.length !== 1 ? "s" : ""}
             </span>
-          )}
-        </div>
+          )
+        )}
 
         {wlLoading && (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-[2/3] rounded-lg bg-white/5 animate-pulse"
-              />
+          <div className={POSTER_GRID} aria-busy="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <PosterSkeleton key={i} />
             ))}
           </div>
         )}
 
         {wlError && !wlLoading && (
-          <div className="flex flex-col items-center py-16 gap-3 text-center">
-            <p className="text-rose-400 font-semibold">Failed to load your list</p>
-            <p className="text-gray-500 text-sm">Please try refreshing the page.</p>
-          </div>
+          <StateMessage
+            icon={IconAlertTriangle}
+            tone="error"
+            title="Failed to load your list"
+            body="Please try refreshing the page."
+          />
         )}
 
         {!wlLoading && !wlError && watchlist.length === 0 && <EmptyWatchlist />}
 
         {!wlLoading && !wlError && watchlist.length > 0 && (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-            {watchlist.map((item) => {
-              const href =
-                item.mediaType === "tv"
-                  ? `/tvdetails/${item.tmdbId}`
-                  : `/moviedetails/${item.tmdbId}`;
-              const movie = {
-                title: item.title,
-                poster: item.poster || item.backdrop || null,
-                mediaType: item.mediaType,
-              };
-              return (
-                <Link key={item.id} href={href}>
-                  <MovieCard
-                    movie={movie}
-                    forList
-                    onRemove={() => handleRemove(item)}
-                  />
-                </Link>
-              );
-            })}
+          <div className={POSTER_GRID}>
+            {watchlist.map((item, i) => (
+              <PosterCard
+                key={item.id}
+                href={item.mediaType === "tv" ? `/tvdetails/${item.tmdbId}` : `/moviedetails/${item.tmdbId}`}
+                title={item.title}
+                image={toPosterUrl(item.poster || item.backdrop)}
+                meta={item.mediaType === "tv" ? "TV Show" : "Movie"}
+                onRemove={() => handleRemove(item)}
+                removeLabel="Remove from watchlist"
+                index={i % 20}
+              />
+            ))}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* ── Divider ── */}
-      <div className="border-t border-white/5 mx-4 md:mx-8" />
-
-      {/* ── Recently Watched Trailers ── */}
-      <div className="px-4 md:px-8 py-10 max-w-5xl mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <PlayIcon className="w-5 h-5 text-rose-500" />
-          <h2 className="text-xl font-bold text-white">Recently Watched</h2>
-          {!thLoading && !thError && trailerHistory.length > 0 && (
+      {/* Recently Watched Trailers */}
+      <section className="shell border-t border-white/[0.06] pb-28 pt-12" aria-label="Recently Watched">
+        {sectionHead(
+          IconPlayerPlay,
+          "Recently Watched",
+          !thLoading && !thError && trailerHistory.length > 0 && (
             <>
-              <span className="ml-1 text-sm text-gray-500">
+              <span className="text-sm tabular-nums text-zinc-500">
                 {trailerHistory.length} trailer{trailerHistory.length !== 1 ? "s" : ""}
               </span>
               <button
                 onClick={handleClearHistory}
-                className="ml-auto text-xs text-gray-600 hover:text-rose-400 transition-colors duration-200 cursor-pointer"
+                className="ml-auto rounded-md text-sm font-medium text-zinc-400 transition-colors hover:text-white cursor-pointer"
               >
                 Clear history
               </button>
             </>
-          )}
-        </div>
+          )
+        )}
 
         {thLoading && (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
+          <div className={POSTER_GRID} aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-[2/3] rounded-lg bg-white/5 animate-pulse"
-              />
+              <PosterSkeleton key={i} />
             ))}
           </div>
         )}
 
         {thError && !thLoading && (
-          <div className="flex flex-col items-center py-16 gap-3 text-center">
-            <p className="text-rose-400 font-semibold">Failed to load trailer history</p>
-            <p className="text-gray-500 text-sm">Please try refreshing the page.</p>
-          </div>
+          <StateMessage
+            icon={IconAlertTriangle}
+            tone="error"
+            title="Failed to load trailer history"
+            body="Please try refreshing the page."
+          />
         )}
 
         {!thLoading && !thError && trailerHistory.length === 0 && <EmptyTrailerHistory />}
 
         {!thLoading && !thError && trailerHistory.length > 0 && (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-            {trailerHistory.map((item) => {
-              const href =
-                item.mediaType === "tv"
-                  ? `/tvdetails/${item.tmdbId}`
-                  : `/moviedetails/${item.tmdbId}`;
-              const movie = {
-                title: item.title,
-                poster: item.poster || null,
-                mediaType: item.mediaType,
-              };
-              return (
-                <div key={item.id} className="relative group">
-                  <Link href={href}>
-                    <MovieCard movie={movie} forList />
-                  </Link>
-                  {/* Status badge — always visible */}
-                  <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
-                    {item.completed ? (
-                      <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-600/90 backdrop-blur-sm">
-                        <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span className="text-[9px] text-white font-semibold leading-none tracking-wide">WATCHED</span>
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/90 backdrop-blur-sm">
-                        <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M8 5v14l11-7L8 5z" />
-                        </svg>
-                        <span className="text-[9px] text-white font-semibold leading-none tracking-wide">CONTINUE</span>
-                      </span>
-                    )}
-                  </div>
-                  {/* Time ago — on hover */}
-                  <div className="absolute bottom-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-sm pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <PlayIcon className="w-3 h-3 text-rose-400" />
-                    <span className="text-[10px] text-rose-300 font-medium leading-none">
-                      {timeAgo(item.watchedAt)}
+          <div className={POSTER_GRID}>
+            {trailerHistory.map((item, i) => (
+              <PosterCard
+                key={item.id}
+                href={item.mediaType === "tv" ? `/tvdetails/${item.tmdbId}` : `/moviedetails/${item.tmdbId}`}
+                title={item.title}
+                image={toPosterUrl(item.poster)}
+                meta={timeAgo(item.watchedAt)}
+                index={i % 20}
+                badge={
+                  item.completed ? (
+                    <span className="flex items-center gap-1 rounded bg-background/85 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white ring-1 ring-white/15 backdrop-blur-sm">
+                      <IconCheck size={11} stroke={2.5} aria-hidden="true" />
+                      Watched
                     </span>
-                  </div>
-                </div>
-              );
-            })}
+                  ) : (
+                    <span className="flex items-center gap-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                      <IconPlayerPlayFilled size={9} aria-hidden="true" />
+                      Continue
+                    </span>
+                  )
+                }
+              />
+            ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

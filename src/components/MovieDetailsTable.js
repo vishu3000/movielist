@@ -1,4 +1,5 @@
 import React from "react";
+import { Section } from "./ui/Shelf";
 
 const MovieDetailsTable = ({ movie, tvShow }) => {
   const isTVShow = !!tvShow;
@@ -56,23 +57,39 @@ const MovieDetailsTable = ({ movie, tvShow }) => {
 
   const filteredRows = rows.filter((r) => r.value !== "N/A");
 
-  return (
-    <div className="px-6 md:px-10 py-10 max-w-7xl mx-auto">
-      <h2 className="text-white text-xl font-semibold tracking-tight mb-6">
-        {isTVShow ? "Series Details" : "Film Details"}
-      </h2>
+  if (filteredRows.length === 0) return null;
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/5 rounded-xl overflow-hidden border border-white/5">
-        {filteredRows.map((row, i) => (
-          <div key={i} className="bg-[#0a0a0a] px-5 py-4">
-            <p className="text-gray-500 text-xs uppercase tracking-wider font-medium mb-1">
-              {row.label}
-            </p>
-            <p className="text-white text-sm font-medium leading-snug">{row.value}</p>
+  // The first facts carry the most weight; show them large, the rest as a list.
+  const featured = filteredRows.slice(0, 4);
+  const rest = filteredRows.slice(4);
+
+  return (
+    <Section title={isTVShow ? "Series Details" : "Film Details"} id="details-heading">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {featured.map((row) => (
+          <div
+            key={row.label}
+            className="rounded-xl bg-surface px-5 py-5 ring-1 ring-inset ring-white/[0.06]"
+          >
+            <dt className="text-[13px] text-zinc-500">{row.label}</dt>
+            <dd className="mt-2 text-lg font-semibold leading-snug tracking-tight text-white tabular-nums md:text-xl">
+              {row.value}
+            </dd>
           </div>
         ))}
-      </div>
-    </div>
+      </dl>
+
+      {rest.length > 0 && (
+        <dl className="mt-8 grid gap-x-12 gap-y-5 sm:grid-cols-2">
+          {rest.map((row) => (
+            <div key={row.label} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-4 text-sm">
+              <dt className="text-zinc-500">{row.label}</dt>
+              <dd className="font-medium leading-snug text-zinc-100">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </Section>
   );
 };
 

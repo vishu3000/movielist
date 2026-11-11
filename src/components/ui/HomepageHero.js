@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { IconPlayerPlayFilled, IconInfoCircle } from "@tabler/icons-react";
+
+const SLIDE_MS = 9000;
 
 const GENRE_MAP = {
   28: "Action", 12: "Adventure", 16: "Animation", 35: "Comedy", 80: "Crime",
@@ -20,7 +23,7 @@ export default function HomepageHero({ movies = [] }) {
 
   useEffect(() => {
     if (movies.length === 0) return;
-    const timer = setInterval(next, 9000);
+    const timer = setInterval(next, SLIDE_MS);
     return () => clearInterval(timer);
   }, [movies.length, next]);
 
@@ -30,65 +33,71 @@ export default function HomepageHero({ movies = [] }) {
   const matchScore = movie.vote_average ? Math.round(movie.vote_average * 10) : null;
   const year = movie.release_date?.slice(0, 4);
   const genres = movie.genre_ids?.slice(0, 3).map((id) => GENRE_MAP[id]).filter(Boolean) || [];
-  const backdropUrl = movie.backdrop_path
-    ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
-    : null;
+  const backdropFor = (m) =>
+    m.backdrop_path ? `https://image.tmdb.org/t/p/w1280${m.backdrop_path}` : null;
 
   return (
-    <div className="relative h-[90vh] min-h-[560px] overflow-hidden bg-black">
-      {/* Backdrop */}
-      {backdropUrl && (
-        <div
-          key={movie.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ${imageLoaded ? "opacity-100" : "opacity-0"}`}
-        >
-          <Image
-            src={backdropUrl}
-            alt={movie.title}
-            fill
-            className="object-cover object-center"
-            priority
-            onLoad={() => setImageLoaded(true)}
-            sizes="100vw"
-          />
-        </div>
-      )}
+    <section
+      aria-roledescription="carousel"
+      aria-label="Trending today"
+      className="relative h-[88dvh] min-h-[560px] overflow-hidden bg-background"
+    >
+      {/* Backdrops: all slides stacked and cross-faded, so a slide change never flashes to black */}
+      {movies.map((m, i) => {
+        const src = backdropFor(m);
+        if (!src) return null;
+        const active = i === current;
+        return (
+          <div
+            key={m.id}
+            aria-hidden={!active}
+            className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out ${
+              active ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <Image
+              src={src}
+              alt={active ? m.title : ""}
+              fill
+              className={`object-cover object-[center_25%] transition-transform duration-[9000ms] ease-linear ${
+                active ? "scale-100" : "scale-[1.04]"
+              }`}
+              priority={i === 0}
+              onLoad={active ? () => setImageLoaded(true) : undefined}
+              sizes="100vw"
+            />
+          </div>
+        );
+      })}
 
-      {/* Gradient overlays — left-heavy like Netflix */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-black/30" />
+      {/* Scrims: left for copy legibility, bottom to blend into the rows */}
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/55 to-transparent md:via-background/40" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-background/40" />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col justify-end h-full pb-28 px-8 md:px-16">
-        <div className="max-w-xl">
-          {/* Match Score */}
-          {matchScore && (
-            <div className="flex items-center gap-3 mb-3">
-              <span className="text-green-400 font-bold text-lg">{matchScore}% Match</span>
-              {year && <span className="text-gray-300 text-sm">{year}</span>}
-              <span className="border border-gray-500 text-gray-300 text-xs px-1.5 py-0.5">HD</span>
-            </div>
-          )}
+      <div className="shell relative z-10 flex h-full flex-col justify-end pb-24 md:pb-28">
+        <div key={movie.id} className="max-w-xl hero-rise">
+          {/* Meta */}
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-300">
+            {matchScore && (
+              <span className="font-semibold text-white">{matchScore}% Match</span>
+            )}
+            {year && <span>{year}</span>}
+            <span className="rounded border border-white/25 px-1.5 py-px text-[11px] font-medium leading-4 text-zinc-200">
+              HD
+            </span>
+            {genres.length > 0 && (
+              <span className="text-zinc-400">{genres.join(", ")}</span>
+            )}
+          </div>
 
           {/* Title */}
-          <h1 className="text-white text-4xl md:text-6xl font-bold leading-tight mb-4 drop-shadow-lg">
+          <h1 className="mb-4 text-4xl font-extrabold leading-[1.02] tracking-tight text-white text-balance md:text-6xl">
             {movie.title}
           </h1>
 
-          {/* Genres */}
-          {genres.length > 0 && (
-            <div className="flex items-center gap-2 mb-4">
-              {genres.map((g, i) => (
-                <span key={g} className="flex items-center gap-2 text-gray-300 text-sm">
-                  {i > 0 && <span className="w-1 h-1 rounded-full bg-gray-500 inline-block" />}
-                  {g}
-                </span>
-              ))}
-            </div>
-          )}
-
           {/* Overview */}
-          <p className="text-gray-200 text-sm md:text-base leading-relaxed mb-7 line-clamp-3">
+          <p className="mb-8 max-w-[52ch] text-[15px] leading-relaxed text-zinc-300 line-clamp-3 md:text-base">
             {movie.overview}
           </p>
 
@@ -96,50 +105,59 @@ export default function HomepageHero({ movies = [] }) {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/moviedetails/${movie.id}`}
-              className="flex items-center gap-2 bg-white text-black font-semibold px-5 sm:px-7 py-3 rounded-md hover:bg-white/85 transition-colors duration-200 cursor-pointer text-sm sm:text-base"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-6 text-sm font-semibold text-zinc-950 transition-[background-color,transform] duration-200 hover:bg-zinc-200 active:scale-[0.98] sm:h-12 sm:px-7 sm:text-base"
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z" />
-              </svg>
+              <IconPlayerPlayFilled size={20} aria-hidden="true" />
               Play
             </Link>
             <Link
               href={`/moviedetails/${movie.id}`}
-              className="flex items-center gap-2 bg-gray-500/60 hover:bg-gray-500/80 text-white font-semibold px-5 sm:px-7 py-3 rounded-md transition-colors duration-200 cursor-pointer text-sm sm:text-base backdrop-blur-sm"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-white/15 px-6 text-sm font-semibold text-white backdrop-blur-md ring-1 ring-inset ring-white/15 transition-[background-color,transform] duration-200 hover:bg-white/25 active:scale-[0.98] sm:h-12 sm:px-7 sm:text-base"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+              <IconInfoCircle size={20} stroke={1.75} aria-hidden="true" />
               More Info
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Age rating badge — right side, hidden on mobile to avoid overlap */}
-      <div className="hidden sm:block absolute bottom-28 right-0 z-10">
-        <div className="border-l-2 border-gray-400 pl-3 pr-8 py-1.5">
-          <span className="text-gray-300 text-sm font-medium">
+      {/* Age rating, right edge (hidden on mobile to avoid overlap) */}
+      <div className="absolute bottom-28 right-0 z-10 hidden sm:block">
+        <div className="border-l-2 border-zinc-400 bg-background/40 py-1.5 pl-3 pr-8 backdrop-blur-sm">
+          <span className="text-sm font-medium text-zinc-200">
             {movie.adult ? "18+" : "All Ages"}
           </span>
         </div>
       </div>
 
-      {/* Dots indicator */}
+      {/* Slide indicator: the active segment fills over the slide duration */}
       {movies.length > 1 && (
-        <div className="absolute bottom-10 left-8 md:left-16 z-10 flex items-center gap-2">
-          {movies.map((_, i) => (
+        <div className="shell absolute inset-x-0 bottom-10 z-10 flex items-center gap-1.5">
+          {movies.map((m, i) => (
             <button
-              key={i}
+              key={m.id}
               onClick={() => { setImageLoaded(false); setCurrent(i); }}
-              className={`h-0.5 transition-all duration-300 cursor-pointer ${
-                i === current ? "w-8 bg-white" : "w-4 bg-gray-500 hover:bg-gray-300"
-              }`}
+              className="group flex h-6 cursor-pointer items-center"
               aria-label={`Feature ${i + 1}`}
-            />
+              aria-current={i === current ? "true" : undefined}
+            >
+              <span
+                className={`relative block h-[3px] overflow-hidden rounded-full transition-[width,background-color] duration-300 ${
+                  i === current ? "w-10 bg-white/25" : "w-5 bg-white/25 group-hover:bg-white/50"
+                }`}
+              >
+                {i === current && (
+                  <span
+                    key={current}
+                    className="absolute inset-0 origin-left rounded-full bg-white"
+                    style={{ animation: `hero-progress ${SLIDE_MS}ms linear both` }}
+                  />
+                )}
+              </span>
+            </button>
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

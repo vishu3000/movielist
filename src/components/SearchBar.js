@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
-import Image from "next/image";
 import { IconSearch, IconPhoto, IconStarFilled } from "@tabler/icons-react";
 import tmdbApi from "../services/tmdbApi";
+import SafeImage from "@/components/ui/SafeImage";
 
 export default function SearchBar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -203,19 +203,18 @@ export default function SearchBar() {
                     className="flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors hover:bg-white/5"
                   >
                     <div className="h-[60px] w-10 flex-shrink-0 overflow-hidden rounded">
-                      {result.poster_path ? (
-                        <Image
-                          src={`https://image.tmdb.org/t/p/w92${result.poster_path}`}
-                          alt={result.title || result.name}
-                          width={48}
-                          height={72}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-surface-raised">
-                          <IconPhoto size={18} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
-                        </div>
-                      )}
+                      <SafeImage
+                        src={`https://image.tmdb.org/t/p/w92${result.poster_path}`}
+                        alt={result.title || result.name}
+                        width={48}
+                        height={72}
+                        className="h-full w-full object-cover"
+                        fallback={
+                          <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+                            <IconPhoto size={18} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
+                          </div>
+                        }
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h4 className="truncate text-sm font-medium text-white">

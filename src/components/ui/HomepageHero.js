@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { IconPlayerPlayFilled, IconInfoCircle } from "@tabler/icons-react";
+import SafeImage from "@/components/ui/SafeImage";
 
 const SLIDE_MS = 9000;
 
@@ -55,7 +55,7 @@ export default function HomepageHero({ movies = [] }) {
               active ? "opacity-100" : "opacity-0"
             }`}
           >
-            <Image
+            <SafeImage
               src={src}
               alt={active ? m.title : ""}
               fill

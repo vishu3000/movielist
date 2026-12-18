@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import Image from "next/image";
 import { IconExternalLink, IconDeviceTv, IconShoppingBag, IconTicket, IconWorld } from "@tabler/icons-react";
 import tmdbApi from "../services/tmdbApi";
 import { Section } from "./ui/Shelf";
+import SafeImage from "@/components/ui/SafeImage";
 
 const StreamingProviders = ({ streamingProviders, region = "IN" }) => {
   const [selectedRegion, setSelectedRegion] = useState(region);
@@ -109,15 +109,21 @@ const StreamingProviders = ({ streamingProviders, region = "IN" }) => {
                       key={provider.id}
                       className="flex items-center gap-3 rounded-xl bg-surface p-2.5 ring-1 ring-inset ring-white/[0.06]"
                     >
-                      {provider.logo && (
-                        <Image
-                          src={provider.logo}
-                          alt=""
-                          width={36}
-                          height={36}
-                          className="flex-shrink-0 rounded-lg"
-                        />
-                      )}
+                      <SafeImage
+                        src={provider.logo}
+                        alt=""
+                        width={36}
+                        height={36}
+                        className="flex-shrink-0 rounded-lg"
+                        fallback={
+                          <span
+                            aria-hidden="true"
+                            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-surface-raised text-sm font-semibold text-zinc-400"
+                          >
+                            {provider.name?.charAt(0) || "?"}
+                          </span>
+                        }
+                      />
                       <span className="text-sm font-medium text-zinc-100">{provider.name}</span>
                     </li>
                   ))}

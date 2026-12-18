@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   IconChevronLeft,
@@ -8,6 +7,7 @@ import {
   IconPlayerPlayFilled,
   IconMovie,
 } from "@tabler/icons-react";
+import SafeImage from "@/components/ui/SafeImage";
 
 const POSTER_BASE = "https://image.tmdb.org/t/p/w342";
 
@@ -124,19 +124,18 @@ export default function ContinueWatchingCarousel() {
                   >
                     <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-surface ring-1 ring-inset ring-white/[0.06] transition-[box-shadow,transform] duration-300 group-hover:ring-white/25 group-hover:-translate-y-0.5">
                       {/* Poster */}
-                      {posterSrc ? (
-                        <Image
-                          src={posterSrc}
-                          alt={item.title}
-                          fill
-                          sizes="(max-width: 640px) 128px, 144px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-surface-raised">
-                          <IconMovie size={28} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
-                        </div>
-                      )}
+                      <SafeImage
+                        src={posterSrc}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 640px) 128px, 144px"
+                        className="object-cover"
+                        fallback={
+                          <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+                            <IconMovie size={28} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
+                          </div>
+                        }
+                      />
 
                       {/* Dark gradient overlay */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />

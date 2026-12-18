@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Genre } from "../index";
 import { useEffect, useState } from "react";
 import {
@@ -9,6 +8,7 @@ import {
   IconStarFilled,
   IconMovie,
 } from "@tabler/icons-react";
+import SafeImage from "@/components/ui/SafeImage";
 
 const MovieHero = ({ movie, onTrailerClick }) => {
   const [adding, setAdding] = useState(false);
@@ -70,15 +70,13 @@ const MovieHero = ({ movie, onTrailerClick }) => {
     <section className="relative w-full overflow-hidden">
       {/* Backdrop */}
       <div className="absolute inset-0" aria-hidden="true">
-        {movie.backdrop ? (
-          <img
-            src={movie.backdrop}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[center_20%] hero-rise"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-surface" />
-        )}
+        <SafeImage
+          plain
+          src={movie.backdrop}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-[center_20%] hero-rise"
+          fallback={<div className="absolute inset-0 bg-surface" />}
+        />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-background/10" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-background/50" />
       </div>
@@ -89,20 +87,19 @@ const MovieHero = ({ movie, onTrailerClick }) => {
           {/* Poster, desktop only */}
           <div className="hidden lg:block">
             <div className="relative aspect-[2/3] overflow-hidden rounded-xl shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
-              {movie.poster ? (
-                <Image
-                  src={movie.poster}
-                  alt={movie.title}
-                  fill
-                  sizes="272px"
-                  className="object-cover"
-                  priority
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center bg-surface-raised">
-                  <IconMovie size={48} stroke={1.25} className="text-zinc-600" aria-hidden="true" />
-                </div>
-              )}
+              <SafeImage
+                src={movie.poster}
+                alt={movie.title}
+                fill
+                sizes="272px"
+                className="object-cover"
+                priority
+                fallback={
+                  <div className="flex h-full items-center justify-center bg-surface-raised">
+                    <IconMovie size={48} stroke={1.25} className="text-zinc-600" aria-hidden="true" />
+                  </div>
+                }
+              />
             </div>
           </div>
 

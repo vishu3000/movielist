@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   IconChevronLeft,
   IconChevronRight,
+  IconMovie,
   IconPlayerPlayFilled,
   IconStarFilled,
 } from "@tabler/icons-react";
+import SafeImage from "@/components/ui/SafeImage";
 
 const TYPE_CONFIG = {
   movie: { label: "Film" },
@@ -193,20 +194,20 @@ export default function MovieRow({ title, url, type = "movie", variant = "backdr
                     <div
                       className={`relative ${isBackdrop ? "aspect-video" : "aspect-[2/3]"} min-w-0 flex-1 overflow-hidden rounded-xl bg-surface ring-1 ring-inset ring-white/[0.06] transition-[box-shadow,transform] duration-300 ease-out group-hover/card:-translate-y-1 group-hover/card:ring-white/25 group-hover/card:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]`}
                     >
-                      {imgSrc ? (
-                        <Image
-                          src={imgSrc}
-                          alt={itemTitle}
-                          fill
-                          className="object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.04]"
-                          loading="lazy"
-                          sizes={isBackdrop ? "(max-width: 640px) 70vw, 288px" : "(max-width: 640px) 46vw, 208px"}
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-surface-raised p-2">
-                          <span className="text-center text-xs text-zinc-500">{itemTitle}</span>
-                        </div>
-                      )}
+                      <SafeImage
+                        src={imgSrc}
+                        alt={itemTitle}
+                        fill
+                        className="object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.04]"
+                        loading="lazy"
+                        sizes={isBackdrop ? "(max-width: 640px) 70vw, 288px" : "(max-width: 640px) 46vw, 208px"}
+                        fallback={
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface-raised p-3 text-center">
+                            <IconMovie size={28} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
+                            <span className="text-xs leading-snug text-zinc-400 line-clamp-2">{itemTitle}</span>
+                          </div>
+                        }
+                      />
 
                       {/* Play affordance on hover (backdrop cards) */}
                       {isBackdrop && (

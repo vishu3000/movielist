@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { IconStarFilled, IconX, IconMovie } from "@tabler/icons-react";
+import SafeImage from "@/components/ui/SafeImage";
 
 /**
  * The one poster tile used across the app (grids, shelves, search, My List).
@@ -32,22 +32,21 @@ export default function PosterCard({
   const body = (
     <>
       <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-surface ring-1 ring-inset ring-white/[0.06] transition-[box-shadow,transform] duration-300 ease-out group-hover/poster:-translate-y-1 group-hover/poster:ring-white/25 group-hover/poster:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]">
-        {image ? (
-          <Image
-            src={image}
-            alt={title || ""}
-            fill
-            sizes={sizes}
-            priority={priority}
-            loading={priority ? undefined : "lazy"}
-            className="object-cover transition-transform duration-500 ease-out group-hover/poster:scale-[1.04]"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface-raised p-3 text-center">
-            <IconMovie size={28} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
-            <span className="text-xs leading-snug text-zinc-500 line-clamp-3">{title}</span>
-          </div>
-        )}
+        <SafeImage
+          src={image}
+          alt={title || ""}
+          fill
+          sizes={sizes}
+          priority={priority}
+          loading={priority ? undefined : "lazy"}
+          className="object-cover transition-transform duration-500 ease-out group-hover/poster:scale-[1.04]"
+          fallback={
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface-raised p-3 text-center">
+              <IconMovie size={28} stroke={1.5} className="text-zinc-600" aria-hidden="true" />
+              <span className="text-xs leading-snug text-zinc-500 line-clamp-3">{title}</span>
+            </div>
+          }
+        />
 
         {badge && <div className="absolute left-2 top-2">{badge}</div>}
 

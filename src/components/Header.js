@@ -4,19 +4,9 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
 import SearchBar from "./SearchBar";
+import SafeImage from "@/components/ui/SafeImage";
 
 function MiniAvatar({ name, image }) {
-  if (image) {
-    return (
-      <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-white/15 flex-shrink-0">
-        <img
-          src={image}
-          alt={name ?? "Profile"}
-          className="w-full h-full object-cover"
-        />
-      </div>
-    );
-  }
   const initials = name
     ? name
         .split(" ")
@@ -25,10 +15,20 @@ function MiniAvatar({ name, image }) {
         .join("")
         .toUpperCase()
     : "?";
-  return (
+  const fallback = (
     <div className="w-8 h-8 rounded-full bg-zinc-700 flex items-center justify-center text-xs font-bold text-white select-none ring-1 ring-white/15 flex-shrink-0">
       {initials}
     </div>
+  );
+
+  return (
+    <SafeImage
+      plain
+      src={image}
+      alt={name ?? "Profile"}
+      className="w-8 h-8 rounded-full object-cover ring-1 ring-white/15 flex-shrink-0"
+      fallback={fallback}
+    />
   );
 }
 
@@ -87,6 +87,11 @@ export default function Header() {
             {session && (
               <Link href="/profile" className={navLink("/profile")} aria-current={pathname.startsWith("/profile") ? "page" : undefined}>
                 My List
+              </Link>
+            )}
+            {session?.user?.isAdmin && (
+              <Link href="/admin" className={navLink("/admin")} aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
+                Admin
               </Link>
             )}
           </nav>

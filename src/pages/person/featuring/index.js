@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import Head from "next/head";
 import { Header } from "../../../components";
@@ -10,6 +9,7 @@ import { IconChevronRight, IconMovieOff, IconUser } from "@tabler/icons-react";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import PosterCard, { POSTER_GRID } from "@/components/ui/PosterCard";
 import StateMessage from "@/components/ui/StateMessage";
+import SafeImage from "@/components/ui/SafeImage";
 
 export default function PersonFeaturingPage() {
   const router = useRouter();
@@ -115,20 +115,19 @@ export default function PersonFeaturingPage() {
 
           <div className="flex flex-col gap-6 md:flex-row md:items-end">
             <div className="relative aspect-[3/4] w-24 flex-shrink-0 overflow-hidden rounded-xl bg-surface ring-1 ring-white/10 md:w-32">
-              {personData.profile_path ? (
-                <Image
-                  src={getTMDBImageUrl(personData.profile_path, IMAGE_CONFIG.SIZES.PROFILE.LARGE)}
-                  alt={personData.name}
-                  fill
-                  className="object-cover object-top"
-                  sizes="128px"
-                  priority
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-surface-raised">
-                  <IconUser size={36} stroke={1.25} className="text-zinc-600" aria-hidden="true" />
-                </div>
-              )}
+              <SafeImage
+                src={getTMDBImageUrl(personData.profile_path, IMAGE_CONFIG.SIZES.PROFILE.LARGE)}
+                alt={personData.name}
+                fill
+                className="object-cover object-top"
+                sizes="128px"
+                priority
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+                    <IconUser size={36} stroke={1.25} className="text-zinc-600" aria-hidden="true" />
+                  </div>
+                }
+              />
             </div>
 
             <div className="min-w-0 flex-1">

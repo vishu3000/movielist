@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { IconChevronDown, IconCheck, IconPlayerPlayFilled } from "@tabler/icons-react";
 import TMDBApi from "../services/tmdbApi";
 import { Section } from "./ui/Shelf";
+import SafeImage from "@/components/ui/SafeImage";
 
 const Seasons = ({ tvShow, msid }) => {
   const [selectedSeason, setSelectedSeason] = useState(null);
@@ -113,19 +113,18 @@ const Seasons = ({ tvShow, msid }) => {
                 >
                   {/* Thumbnail */}
                   <div className="relative aspect-video w-36 flex-shrink-0 overflow-hidden rounded-lg bg-surface ring-1 ring-inset ring-white/[0.06] md:w-44">
-                    {episode.still_path ? (
-                      <Image
-                        src={`https://image.tmdb.org/t/p/w300${episode.still_path}`}
-                        alt=""
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover/ep:scale-[1.04]"
-                        sizes="176px"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-surface-raised">
-                        <IconPlayerPlayFilled size={18} className="text-zinc-600" aria-hidden="true" />
-                      </div>
-                    )}
+                    <SafeImage
+                      src={`https://image.tmdb.org/t/p/w300${episode.still_path}`}
+                      alt=""
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover/ep:scale-[1.04]"
+                      sizes="176px"
+                      fallback={
+                        <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+                          <IconPlayerPlayFilled size={18} className="text-zinc-600" aria-hidden="true" />
+                        </div>
+                      }
+                    />
                     <span className="absolute bottom-1.5 left-1.5 rounded bg-background/80 px-1.5 py-px text-[11px] font-semibold tabular-nums text-white backdrop-blur-sm">
                       E{episode.episode_number}
                     </span>

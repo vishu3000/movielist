@@ -17,6 +17,7 @@ import {
 } from "@tabler/icons-react";
 import PosterCard, { PosterSkeleton, POSTER_GRID } from "../components/ui/PosterCard";
 import StateMessage, { btnPrimary, btnGhost } from "../components/ui/StateMessage";
+import SafeImage from "../components/ui/SafeImage";
 
 const toPosterUrl = (p) =>
   !p ? null : p.startsWith("http") ? p : `https://image.tmdb.org/t/p/w342${p}`;
@@ -24,20 +25,6 @@ const toPosterUrl = (p) =>
 function Avatar({ name, image, size = "lg" }) {
   const sizeClass =
     size === "lg" ? "w-24 h-24 text-3xl md:w-28 md:h-28" : "w-10 h-10 text-base";
-
-  if (image) {
-    return (
-      <div
-        className={`${sizeClass} rounded-full overflow-hidden ring-1 ring-white/15 flex-shrink-0`}
-      >
-        <img
-          src={image}
-          alt={name ?? "Profile photo"}
-          className="w-full h-full object-cover"
-        />
-      </div>
-    );
-  }
 
   const initials = name
     ? name
@@ -48,12 +35,21 @@ function Avatar({ name, image, size = "lg" }) {
         .toUpperCase()
     : "?";
 
+  // Initials show when there's no photo or it fails to load.
   return (
-    <div
-      className={`${sizeClass} rounded-full bg-zinc-700 flex items-center justify-center font-bold text-white select-none ring-1 ring-white/15 flex-shrink-0`}
-    >
-      {initials}
-    </div>
+    <SafeImage
+      plain
+      src={image}
+      alt={name ?? "Profile photo"}
+      className={`${sizeClass} rounded-full object-cover ring-1 ring-white/15 flex-shrink-0`}
+      fallback={
+        <div
+          className={`${sizeClass} rounded-full bg-zinc-700 flex items-center justify-center font-bold text-white select-none ring-1 ring-white/15 flex-shrink-0`}
+        >
+          {initials}
+        </div>
+      }
+    />
   );
 }
 

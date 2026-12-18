@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import Head from "next/head";
 import { Header } from "../../components";
@@ -11,6 +10,7 @@ import { IconExternalLink, IconUser } from "@tabler/icons-react";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import { Section } from "@/components/ui/Shelf";
 import { btnGhost } from "@/components/ui/StateMessage";
+import SafeImage from "@/components/ui/SafeImage";
 
 export default function PersonPage() {
   const router = useRouter();
@@ -119,7 +119,8 @@ export default function PersonPage() {
         <section className="relative overflow-hidden">
           {personData.profile_path && (
             <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-              <img
+              <SafeImage
+                plain
                 src={getTMDBImageUrl(personData.profile_path, IMAGE_CONFIG.SIZES.PROFILE.LARGE)}
                 alt=""
                 className="h-full w-full scale-110 object-cover object-top opacity-25 blur-3xl"
@@ -132,20 +133,19 @@ export default function PersonPage() {
             <div className="grid items-end gap-8 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-12">
               {/* Portrait */}
               <div className="relative aspect-[3/4] w-44 overflow-hidden rounded-xl bg-surface shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 md:w-full">
-                {personData.profile_path ? (
-                  <Image
-                    src={getTMDBImageUrl(personData.profile_path, IMAGE_CONFIG.SIZES.PROFILE.LARGE)}
-                    alt={personData.name}
-                    fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 768px) 176px, 272px"
-                    priority
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-surface-raised">
-                    <IconUser size={56} stroke={1.25} className="text-zinc-600" aria-hidden="true" />
-                  </div>
-                )}
+                <SafeImage
+                  src={getTMDBImageUrl(personData.profile_path, IMAGE_CONFIG.SIZES.PROFILE.LARGE)}
+                  alt={personData.name}
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 768px) 176px, 272px"
+                  priority
+                  fallback={
+                    <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+                      <IconUser size={56} stroke={1.25} className="text-zinc-600" aria-hidden="true" />
+                    </div>
+                  }
+                />
               </div>
 
               {/* Info */}

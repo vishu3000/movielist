@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/ui/SafeImage";
 
 /**
  * Editorial page header for browse pages (hubs, lists, search, filmography).
@@ -10,7 +10,7 @@ export default function PageIntro({ title, description, backdrop, aside, breadcr
     <section className="relative overflow-hidden">
       {backdrop && (
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <Image
+          <SafeImage
             key={backdrop}
             src={backdrop}
             alt=""

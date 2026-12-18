@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
-import { IconMovie, IconDeviceTv, IconHeart } from "@tabler/icons-react";
+import { IconMovie, IconDeviceTv, IconHeart, IconChartBar } from "@tabler/icons-react";
 
 function Tab({ href, label, Icon, active }) {
   return (
@@ -35,6 +35,9 @@ export default function BottomNav() {
         {/* My List, only when logged in */}
         {session && (
           <Tab href="/profile" label="My List" Icon={IconHeart} active={isActive("/profile")} />
+        )}
+        {session?.user?.isAdmin && (
+          <Tab href="/admin" label="Admin" Icon={IconChartBar} active={isActive("/admin")} />
         )}
       </div>
     </nav>

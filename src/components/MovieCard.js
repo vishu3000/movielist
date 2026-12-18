@@ -1,10 +1,10 @@
-import Image from "next/image";
 import {
   IMAGE_CONFIG,
   getTMDBImageUrl,
   getImageProps,
 } from "../../config/imageConfig";
 import { toFiveScale } from "../lib/utils";
+import SafeImage from "@/components/ui/SafeImage";
 
 export default function MovieCard({
   movie, // New prop structure
@@ -55,25 +55,24 @@ export default function MovieCard({
         }
       >
         {/* Background Image */}
-        {cardImageUrl ? (
-          <div className="relative w-full h-full">
-            <Image
-              src={cardImageUrl}
-              alt={movieTitle}
-              {...(forList ? { fill: true } : imageProps)}
-              className="object-cover"
-              loading="lazy"
-              placeholder="blur"
-              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyLli2Gx7p8gesZqEP/Z"
-            />
-          </div>
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
-            <span className="text-gray-400 text-xs text-center px-2">
-              {movieTitle}
-            </span>
-          </div>
-        )}{" "}
+        <div className="relative w-full h-full">
+          <SafeImage
+            src={cardImageUrl}
+            alt={movieTitle}
+            {...(forList ? { fill: true } : imageProps)}
+            className="object-cover"
+            loading="lazy"
+            placeholder="blur"
+            blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyLli2Gx7p8gesZqEP/Z"
+            fallback={
+              <div className="w-full h-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
+                <span className="text-gray-400 text-xs text-center px-2">
+                  {movieTitle}
+                </span>
+              </div>
+            }
+          />
+        </div>{" "}
         {/* Hover Title Overlay */}
         <div className="absolute inset-0 bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
           <div className="text-center px-2">

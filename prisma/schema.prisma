@@ -48,8 +48,12 @@ model User {
   sessions      Session[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime? // last successful login
+  lastSeenAt    DateTime? // last visit, updated at most once per day
   watchlist      WatchlistItem[] // user’s “My list”
   trailerWatches TrailerWatch[]
+  loginEvents    LoginEvent[]
+  activityDays   ActivityDay[]
 }
 
 model VerificationToken {
@@ -89,4 +93,35 @@ model TrailerWatch {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, tmdbId, mediaType])
+}
+
+// One row per login attempt (successful or failed), for admin analytics.
+model LoginEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String?  @db.ObjectId // null when the email matched no user
+  email     String
+  success   Boolean
+  reason    String?  // "no_user" | "bad_password" | "error"
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
+}
+
+// One row per user per day they used the app; powers daily/weekly/monthly active users.
+model ActivityDay {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  day       String   // "YYYY-MM-DD" in the analytics timezone
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@index([day])
 }
